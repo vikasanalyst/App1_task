@@ -54,6 +54,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         testInstrumentationRunner = "org.tasks.TestRunner"
         manifestPlaceholders["appAuthRedirectScheme"] = "org.tasks"
+        resourceConfigurations += listOf("en")
     }
 
     signingConfigs {

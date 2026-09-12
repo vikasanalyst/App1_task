@@ -61,7 +61,7 @@ fun LookAndFeelScreen(
     markdownEnabled: Boolean,
     openLastViewedList: Boolean,
     defaultFilterName: String,
-    localeName: String,
+    localeName: String = "",
     onTheme: () -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     onColor: () -> Unit,
@@ -69,8 +69,8 @@ fun LookAndFeelScreen(
     onMarkdown: (Boolean) -> Unit,
     onOpenLastViewedList: (Boolean) -> Unit,
     onDefaultFilter: () -> Unit,
-    onLanguage: () -> Unit,
-    onTranslations: () -> Unit,
+    onLanguage: () -> Unit = {},
+    onTranslations: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -168,33 +168,6 @@ fun LookAndFeelScreen(
             }
         }
 
-        SectionHeader(
-            stringResource(Res.string.settings_localization),
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-        )
-        Column(
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-        ) {
-            if (showLanguage) {
-                SettingsItemCard(position = CardPosition.First) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.language),
-                        summary = localeName,
-                        onClick = onLanguage,
-                    )
-                }
-            }
-            SettingsItemCard(
-                position = if (showLanguage) CardPosition.Last else CardPosition.Only
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.translations),
-                    icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                    onClick = onTranslations,
-                )
-            }
-        }
 
         Spacer(modifier = Modifier.height(SettingsContentPadding))
         Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
