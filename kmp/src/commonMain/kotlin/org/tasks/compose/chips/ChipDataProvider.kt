@@ -11,22 +11,29 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.tasks.broadcast.RefreshBroadcaster
 import org.tasks.compose.throttleLatest
+import org.tasks.data.dao.AlarmDao
 import org.tasks.data.dao.TagDataDao
+import org.tasks.data.entity.Alarm
 import org.tasks.data.entity.TagData
 import org.tasks.filters.CaldavFilter
 import org.tasks.filters.CaldavListCache
 import org.tasks.filters.appearances
 import org.tasks.filters.TagFilter
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
 
 class ChipDataProvider(
     private val caldavLists: CaldavListCache,
     tagDataDao: TagDataDao,
     private val refreshBroadcaster: RefreshBroadcaster,
+    alarmDao: AlarmDao? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
     private var tagDatas: Map<String?, TagFilter> = emptyMap()
+
+    @Volatile
+    private var snoozes: Map<Long, Long> = emptyMap()
 
     var listsCount: Int by mutableStateOf(0)
         private set
@@ -34,10 +41,18 @@ class ChipDataProvider(
     var tagsVersion: Int by mutableStateOf(0)
         private set
 
+    var snoozesVersion: Int by mutableStateOf(0)
+        private set
+
     fun getCaldavList(caldav: String?): CaldavFilter? =
         if (caldavLists.size <= 1) null else caldavLists.getByUuid(caldav)
 
     fun getTag(tag: String?): TagFilter? = tagDatas[tag]
+
+    fun getSnoozeTime(taskId: Long): Long? {
+        val time = snoozes[taskId] ?: return null
+        return if (time > currentTimeMillis()) time else null
+    }
 
     private fun updateTags(updated: List<TagData>) {
         val tags = updated.associateBy({ it.remoteId }) { TagFilter(it) }
@@ -48,6 +63,19 @@ class ChipDataProvider(
         if (changed) {
             Logger.d("ChipDataProvider") { "Updating tags" }
             tagsVersion++
+            refreshBroadcaster.broadcastRefresh()
+        }
+    }
+
+    private fun updateAlarms(activeAlarms: List<Alarm>) {
+        val now = currentTimeMillis()
+        val newSnoozes = activeAlarms
+            .filter { it.type == Alarm.TYPE_SNOOZE && it.time > now }
+            .associate { it.task to it.time }
+        if (newSnoozes != snoozes) {
+            Logger.d("ChipDataProvider") { "Updating snoozes: $newSnoozes" }
+            snoozes = newSnoozes
+            snoozesVersion++
             refreshBroadcaster.broadcastRefresh()
         }
     }
@@ -65,5 +93,10 @@ class ChipDataProvider(
             .throttleLatest(1000)
             .onEach { updateTags(it) }
             .launchIn(scope)
+        alarmDao
+            ?.subscribeToActiveAlarms()
+            ?.throttleLatest(500)
+            ?.onEach { updateAlarms(it) }
+            ?.launchIn(scope)
     }
 }

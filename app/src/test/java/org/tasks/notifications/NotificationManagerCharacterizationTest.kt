@@ -271,7 +271,7 @@ class NotificationManagerCharacterizationTest {
             posted.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString(),
         )
         assertEquals(
-            listOf(getString(Res.string.rmd_NoA_done), getString(Res.string.rmd_NoA_snooze)),
+            listOf(getString(Res.string.rmd_NoA_done), "+15min", "+1hr", getString(Res.string.rmd_NoA_snooze)),
             posted.actions.orEmpty().map { it.title.toString() },
         )
     }
@@ -283,7 +283,7 @@ class NotificationManagerCharacterizationTest {
         notificationManager.notifyTasks(listOf(notification(1L)), alert = true, nonstop = false, fiveTimes = false)
 
         assertEquals(
-            listOf(getString(Res.string.rmd_NoA_snooze)),
+            listOf("+15min", "+1hr", getString(Res.string.rmd_NoA_snooze)),
             built.getValue(1).actions.orEmpty().map { it.title.toString() },
         )
     }

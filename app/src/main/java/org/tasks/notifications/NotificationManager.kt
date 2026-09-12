@@ -41,6 +41,9 @@ import org.tasks.reminders.snoozeOptions
 import org.tasks.themes.ColorProvider
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
+import org.tasks.time.ONE_HOUR
+import org.tasks.time.ONE_MINUTE
+import org.tasks.time.startOfMinute
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.rmd_NoA_done
 import tasks.kmp.generated.resources.rmd_NoA_snooze
@@ -585,13 +588,49 @@ class NotificationManager @Inject constructor(
         if (!task.readOnly) {
             builder.addAction(completeAction)
         }
+        val now = currentTimeMillis()
+        val snooze15mTime = (now + 15 * ONE_MINUTE).startOfMinute()
+        val snooze15mIntent = SnoozeActivity.newIntent(context, id).apply {
+            action = "snooze-$id-15m"
+            putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, snooze15mTime)
+        }
+        val snooze15mPendingIntent = PendingIntent.getActivity(
+            context,
+            id.toInt() + 100_000,
+            snooze15mIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        builder.addAction(
+            R.drawable.ic_snooze_white_24dp,
+            "+15min",
+            snooze15mPendingIntent
+        )
+
+        val snooze1hTime = (now + ONE_HOUR).startOfMinute()
+        val snooze1hIntent = SnoozeActivity.newIntent(context, id).apply {
+            action = "snooze-$id-1h"
+            putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, snooze1hTime)
+        }
+        val snooze1hPendingIntent = PendingIntent.getActivity(
+            context,
+            id.toInt() + 200_000,
+            snooze1hIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        builder.addAction(
+            R.drawable.ic_snooze_white_24dp,
+            "+1hr",
+            snooze1hPendingIntent
+        )
+
+        builder.addAction(
+            R.drawable.ic_snooze_white_24dp,
+            snoozeActionLabel,
+            snoozePendingIntent
+        )
+
         return TaskNotification.Ready(
-                builder
-                        .addAction(
-                                R.drawable.ic_snooze_white_24dp,
-                                snoozeActionLabel,
-                                snoozePendingIntent)
-                        .extend(wearableExtender)
+            builder.extend(wearableExtender)
         )
     }
 

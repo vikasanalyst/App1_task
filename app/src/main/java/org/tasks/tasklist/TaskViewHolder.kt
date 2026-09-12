@@ -22,6 +22,7 @@ import com.google.android.material.color.MaterialColors
 import org.tasks.R
 import org.tasks.compose.chips.ChipGroup
 import org.tasks.compose.chips.FilterChip
+import org.tasks.compose.chips.SnoozeChip
 import org.tasks.compose.StartDateChip
 import org.tasks.compose.chips.SubtaskChip
 import org.tasks.data.INDENT_STEP_DP
@@ -40,6 +41,7 @@ import org.tasks.kmp.org.tasks.time.DateFormatter
 import org.tasks.kmp.formatTime
 import org.tasks.markdown.Markdown
 import org.tasks.preferences.Preferences
+import org.tasks.reminders.SnoozeActivity
 import org.tasks.themes.TasksIcons
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
@@ -272,6 +274,17 @@ class TaskViewHolder internal constructor(
                         bottom = rowPaddingDp.dp
                     )
                 ) {
+                    remember(id, chipProvider.lists.snoozesVersion) {
+                        chipProvider.lists.getSnoozeTime(id)
+                    }?.let { snoozeTime ->
+                        SnoozeChip(
+                            snoozeTime = snoozeTime,
+                            dateFormatter = dateFormatter,
+                            onClick = {
+                                context.startActivity(SnoozeActivity.newIntent(context, id))
+                            },
+                        )
+                    }
                     if (children > 0 && remember { preferences.showSubtaskChip }) {
                         SubtaskChip(
                             collapsed = collapsed,

@@ -144,7 +144,7 @@ fun snoozeOptions(
                 SNOOZE_KEY_NIGHT -> nightOption()
                 else -> null
             }
-        }
+        }.sortedBy { it.timestamp }
     }
 
     return listOf(
@@ -153,5 +153,5 @@ fun snoozeOptions(
         afternoonOption(),
         eveningOption(),
         nightOption(),
-    )
+    ).sortedBy { it.timestamp }
 }

@@ -760,7 +760,8 @@ class ApplicationModule {
         caldavLists: CaldavListCache,
         tagDataDao: TagDataDao,
         refreshBroadcaster: RefreshBroadcaster,
-    ) = ChipDataProvider(caldavLists, tagDataDao, refreshBroadcaster)
+        alarmDao: AlarmDao,
+    ) = ChipDataProvider(caldavLists, tagDataDao, refreshBroadcaster, alarmDao)
 
     @Provides
     fun providesWatchServiceLogic(

@@ -649,10 +649,10 @@
     <string name="snooze_option_1_hour">In 1 hour</string>
     <string name="snooze_option_2_hours">In 2 hours</string>
     <string name="date_shortcut_hour">For an hour</string>
-    <string name="date_shortcut_morning">Morning</string>
-    <string name="date_shortcut_afternoon">Afternoon</string>
-    <string name="date_shortcut_evening">Evening</string>
-    <string name="date_shortcut_night">Night</string>
+    <string name="date_shortcut_morning">Today morning</string>
+    <string name="date_shortcut_afternoon">Today afternoon</string>
+    <string name="date_shortcut_evening">Today evening</string>
+    <string name="date_shortcut_night">Today night</string>
     <string name="date_shortcut_tomorrow_morning">Tomorrow morning</string>
     <string name="date_shortcut_tomorrow_afternoon">Tomorrow afternoon</string>
     <string name="date_shortcut_tomorrow_evening">Tomorrow evening</string>
