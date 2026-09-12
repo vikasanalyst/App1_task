@@ -18,7 +18,7 @@ import org.tasks.time.withMillisOfDay
 const val DEFAULT_REMINDER_TIME = 18 * 60 * 60 * 1000
 const val DEFAULT_QUIET_HOURS_START = 22 * 60 * 60 * 1000
 const val DEFAULT_QUIET_HOURS_END = 10 * 60 * 60 * 1000
-const val DEFAULT_SNOOZE_MINUTES = 15
+const val DEFAULT_SNOOZE_MINUTES = 5
 const val DEFAULT_LOCATION_UPDATE_INTERVAL = 15
 
 val DEFAULT_ALARMS: List<Alarm> = listOf(

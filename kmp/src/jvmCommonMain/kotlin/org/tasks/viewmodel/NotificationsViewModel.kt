@@ -120,29 +120,17 @@ open class NotificationsViewModel(
     }
 
     fun updatePersistent(enabled: Boolean) {
-        settings = settings.copy(
-            persistentNotifications = enabled,
-            wearableNotifications = if (enabled) false else settings.wearableNotifications,
-        )
+        settings = settings.copy(persistentNotifications = enabled)
         persist {
             appPreferences.setPersistentNotifications(enabled)
-            if (enabled) {
-                appPreferences.setWearableNotifications(false)
-            }
             rescheduleNotifications(ReminderChange.PENDING)
         }
     }
 
     fun updateWearable(enabled: Boolean) {
-        settings = settings.copy(
-            wearableNotifications = enabled,
-            persistentNotifications = if (enabled) false else settings.persistentNotifications,
-        )
+        settings = settings.copy(wearableNotifications = enabled)
         persist {
             appPreferences.setWearableNotifications(enabled)
-            if (enabled) {
-                appPreferences.setPersistentNotifications(false)
-            }
             rescheduleNotifications(ReminderChange.PENDING)
         }
     }

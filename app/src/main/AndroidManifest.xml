@@ -55,11 +55,7 @@
   <!-- *********************************** -->
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
-  <!-- ******************************************************* -->
-  <!-- google task/etesync/caldav sync and google drive upload -->
-  <!-- ******************************************************* -->
-  <uses-permission android:name="android.permission.INTERNET"/>
-  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+
 
   <!-- **************************************** -->
   <!-- google task sync and google drive upload -->

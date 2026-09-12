@@ -12,17 +12,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -67,16 +75,32 @@ import tasks.kmp.generated.resources.troubleshooting
 import tasks.kmp.generated.resources.wearable_notifications
 import tasks.kmp.generated.resources.wearable_notifications_summary
 
+import tasks.kmp.generated.resources.swipe_to_snooze_time_5_minutes
+import tasks.kmp.generated.resources.swipe_to_snooze_time_custom
+import tasks.kmp.generated.resources.swipe_to_snooze_minutes_label
+import tasks.kmp.generated.resources.save
+import tasks.kmp.generated.resources.cancel
+
 val SnoozeTimes: List<Pair<Int, StringResource>> = listOf(
     0 to Res.string.swipe_to_snooze_time_immediately,
+    5 to Res.string.swipe_to_snooze_time_5_minutes,
     15 to Res.string.swipe_to_snooze_time_15_minutes,
     30 to Res.string.swipe_to_snooze_time_30_minutes,
     60 to Res.string.swipe_to_snooze_time_1_hour,
     1440 to Res.string.swipe_to_snooze_time_24_hours,
 )
 
-private fun snoozeLabel(minutes: Int): StringResource =
-    SnoozeTimes.firstOrNull { it.first == minutes }?.second ?: SnoozeTimes.first().second
+@Composable
+private fun snoozeLabelText(minutes: Int): String {
+    val predefined = SnoozeTimes.firstOrNull { it.first == minutes }
+    return if (predefined != null) {
+        stringResource(predefined.second)
+    } else if (minutes == 1) {
+        "after 1 minute"
+    } else {
+        "after $minutes minutes"
+    }
+}
 
 private fun timeSummary(millisOfDay: Int, is24HourFormat: Boolean): String =
     formatTime(currentTimeMillis().withMillisOfDay(millisOfDay), is24HourFormat)
@@ -282,7 +306,7 @@ fun NotificationsScreen(
                         title = stringResource(Res.string.swipe_to_snooze_description),
                         summary = stringResource(
                             Res.string.swipe_to_snooze_time_description,
-                            stringResource(snoozeLabel(swipeToSnoozeMinutes)),
+                            snoozeLabelText(swipeToSnoozeMinutes),
                         ),
                         enabled = swipeToSnoozeEnabled,
                         onClick = onSnoozeTime,
@@ -368,6 +392,12 @@ fun SnoozeTimeDialog(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val isPredefined = SnoozeTimes.any { it.first == selected }
+    var isCustomSelected by remember { mutableStateOf(!isPredefined) }
+    var customMinutesText by remember {
+        mutableStateOf(if (!isPredefined) selected.toString() else "5")
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.swipe_to_snooze_description)) },
@@ -378,15 +408,18 @@ fun SnoozeTimeDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
-                                selected = minutes == selected,
+                                selected = !isCustomSelected && minutes == selected,
                                 role = Role.RadioButton,
-                                onClick = { onSelect(minutes) },
+                                onClick = {
+                                    isCustomSelected = false
+                                    onSelect(minutes)
+                                },
                             )
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
-                            selected = minutes == selected,
+                            selected = !isCustomSelected && minutes == selected,
                             onClick = null,
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -396,8 +429,67 @@ fun SnoozeTimeDialog(
                         )
                     }
                 }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = isCustomSelected,
+                            role = Role.RadioButton,
+                            onClick = { isCustomSelected = true },
+                        )
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = isCustomSelected,
+                        onClick = null,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(Res.string.swipe_to_snooze_time_custom),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+
+                if (isCustomSelected) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = customMinutesText,
+                        onValueChange = { input ->
+                            if (input.all { it.isDigit() } && input.length <= 5) {
+                                customMinutesText = input
+                            }
+                        },
+                        label = { Text(stringResource(Res.string.swipe_to_snooze_minutes_label)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 32.dp, end = 8.dp, bottom = 4.dp),
+                    )
+                }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            if (isCustomSelected) {
+                TextButton(
+                    onClick = {
+                        val parsed = customMinutesText.toIntOrNull()
+                        if (parsed != null && parsed >= 0) {
+                            onSelect(parsed)
+                        }
+                    },
+                    enabled = customMinutesText.toIntOrNull() != null,
+                ) {
+                    Text(stringResource(Res.string.save))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.cancel))
+            }
+        },
     )
 }
