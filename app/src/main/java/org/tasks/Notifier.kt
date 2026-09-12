@@ -88,9 +88,10 @@ class Notifier @Inject constructor(
 
     suspend fun triggerNotifications(entries: List<Notification>): Collection<Long> {
         val handled = entries.map { it.taskId }
+        val allEntries = (entries + notificationManager.getAllActiveNotifications()).distinctBy { it.taskId }
         var ringFiveTimes = false
         var ringNonstop = false
-        val notifications = entries
+        val notifications = allEntries
                 .filter {
                     taskDao.fetch(it.taskId)
                             ?.let { task ->

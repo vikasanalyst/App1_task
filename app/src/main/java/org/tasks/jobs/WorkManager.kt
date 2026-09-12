@@ -25,6 +25,8 @@ interface WorkManager : BackgroundWork {
 
     fun scheduleNotification(scheduledTime: Long)
 
+    fun cancelNotifications()
+
     fun scheduleBackup()
 
     fun scheduleConfigRefresh()

@@ -167,6 +167,11 @@ class WorkManagerImpl(
         }
     }
 
+    override fun cancelNotifications() {
+        workManager.cancelUniqueWork(TAG_NOTIFICATIONS)
+        alarmManager.cancel(notificationPendingIntent)
+    }
+
     override fun scheduleBackup() =
             enqueueUnique(
                     TAG_BACKUP,

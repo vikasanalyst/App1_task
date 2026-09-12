@@ -12,7 +12,10 @@ import org.tasks.Notifier
 import org.tasks.R
 import org.tasks.analytics.Firebase
 import org.tasks.date.DateTimeUtils.toDateTime
+import org.tasks.data.dao.NotificationDao
 import org.tasks.notifications.NotificationManager
+import org.tasks.preferences.Preferences
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
 
 @HiltWorker
@@ -23,6 +26,8 @@ class NotificationWork @AssistedInject constructor(
     private val workManager: WorkManager,
     private val alarmService: AlarmService,
     private val notifier: Notifier,
+    private val notificationDao: NotificationDao,
+    private val preferences: Preferences,
 ) : RepeatingWorker(context, workerParams, firebase) {
     private var nextAlarm: Long = 0
 
@@ -34,9 +39,24 @@ class NotificationWork @AssistedInject constructor(
     }
 
     override suspend fun scheduleNext() {
-        if (nextAlarm > 0) {
-            Timber.d("nextAlarm=${nextAlarm.toDateTime()}")
-            workManager.scheduleNotification(nextAlarm)
+        val intervalMs = preferences.swipeToSnoozeIntervalMS().takeIf { it > 0 } ?: 60_000L
+        val activeNotifications = notificationDao.getAll()
+        val nagAlarm = if (activeNotifications.isNotEmpty()) {
+            currentTimeMillis() + intervalMs
+        } else {
+            0L
+        }
+
+        val targetAlarm = when {
+            nextAlarm > 0 && nagAlarm > 0 -> minOf(nextAlarm, nagAlarm)
+            nextAlarm > 0 -> nextAlarm
+            nagAlarm > 0 -> nagAlarm
+            else -> 0L
+        }
+
+        if (targetAlarm > 0) {
+            Timber.d("targetAlarm=${targetAlarm.toDateTime()} (nextAlarm=${nextAlarm.toDateTime()}, nagAlarm=${nagAlarm.toDateTime()}, activeCount=${activeNotifications.size})")
+            workManager.scheduleNotification(targetAlarm)
         }
     }
 

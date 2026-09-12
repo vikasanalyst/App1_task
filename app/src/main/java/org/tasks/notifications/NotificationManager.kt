@@ -111,12 +111,17 @@ class NotificationManager @Inject constructor(
         }
         queue.remove(ids)
         notificationDao.deleteAll(ids)
+        if (notificationDao.getAll().isEmpty()) {
+            workManager.cancelNotifications()
+        }
         coroutineScope {
             launch {
                 notifyTasks(emptyList(), alert = false, nonstop = false, fiveTimes = false)
             }
         }
     }
+
+    suspend fun getAllActiveNotifications(): List<Notification> = notificationDao.getAllOrdered()
 
     @SuppressLint("CheckResult")
     override suspend fun cancelAll(reason: CancelReason) =
