@@ -61,6 +61,7 @@
 
   <string name="p_rmd_swipe_to_snooze_enabled">notif_swipe_to_snooze_enabled</string>
   <string name="p_rmd_swipe_to_snooze_time_minutes">notif_swipe_to_snooze_time_minutes</string>
+  <string name="p_snooze_menu_options">snooze_menu_options</string>
 
   <!-- ringtone to use for notifications -->
   <string name="p_completion_ringtone">completion_ringtone</string>

@@ -60,10 +60,12 @@ class SnoozeActivity : AppCompatActivity() {
                 primary = theme.themeColor.primaryColor,
             ) {
                 var visible by remember { mutableStateOf(true) }
+                val configuredKeys = remember { parseSnoozeOptionKeys(preferences.snoozeMenuOptions) }
                 SnoozeDialog(
                     visible = visible,
                     loadTimes = { preferences.quickPickTimes },
                     is24Hour = is24HourFormat,
+                    configuredKeys = configuredKeys,
                     onSelected = { snoozeForTime(it) },
                     onPickDateTime = {
                         visible = false

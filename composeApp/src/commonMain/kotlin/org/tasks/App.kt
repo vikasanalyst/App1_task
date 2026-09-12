@@ -3209,6 +3209,7 @@ private fun SnoozeRequests() {
     val scope = rememberCoroutineScope()
     var request by remember { mutableStateOf<SnoozeRequest?>(null) }
     var datePrefs by remember { mutableStateOf(DatePickerPreferences()) }
+    var snoozeMenuOptions by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(taskRequests) {
         taskRequests.snoozeRequests.collect { taskId ->
             try {
@@ -3225,6 +3226,14 @@ private fun SnoozeRequests() {
                 warnOnly = true,
             ) {
                 appPreferences.datePickerPreferences()
+            }
+            snoozeMenuOptions = guarded(
+                tag = "App",
+                what = "Failed to read notification settings",
+                fallback = null,
+                warnOnly = true,
+            ) {
+                org.tasks.reminders.parseSnoozeOptionKeys(appPreferences.notificationSettings().snoozeMenuOptions)
             }
         }
     }
@@ -3269,6 +3278,7 @@ private fun SnoozeRequests() {
             visible = true,
             loadTimes = { appPreferences.datePickerPreferences().quickPickTimes },
             is24Hour = org.tasks.time.is24HourFormat(),
+            configuredKeys = snoozeMenuOptions,
             onSelected = { snooze(it) },
             onPickDateTime = { request = current.copy(picking = true) },
             onDismiss = { request = null },

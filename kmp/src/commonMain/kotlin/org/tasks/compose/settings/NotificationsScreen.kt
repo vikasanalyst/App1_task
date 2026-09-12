@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -80,6 +81,10 @@ import tasks.kmp.generated.resources.swipe_to_snooze_time_custom
 import tasks.kmp.generated.resources.swipe_to_snooze_minutes_label
 import tasks.kmp.generated.resources.save
 import tasks.kmp.generated.resources.cancel
+import tasks.kmp.generated.resources.snooze_menu_options_title
+import tasks.kmp.generated.resources.snooze_menu_options_summary
+import org.tasks.reminders.ALL_SNOOZE_OPTION_DEFINITIONS
+import org.tasks.reminders.parseSnoozeOptionKeys
 
 val SnoozeTimes: List<Pair<Int, StringResource>> = listOf(
     0 to Res.string.swipe_to_snooze_time_immediately,
@@ -141,6 +146,7 @@ fun NotificationsScreen(
     onBundle: (Boolean) -> Unit,
     onVoice: (Boolean) -> Unit,
     onMoreSettings: () -> Unit,
+    onSnoozeMenuOptions: () -> Unit = {},
     onSwipeToSnooze: (Boolean) -> Unit,
     onSnoozeTime: () -> Unit,
     onDefaultReminders: (Boolean) -> Unit,
@@ -200,6 +206,7 @@ fun NotificationsScreen(
                 NotificationRow.WEARABLE.takeIf { showOngoingNotifications },
                 NotificationRow.BUNDLE.takeIf { showBundleNotifications },
                 NotificationRow.VOICE.takeIf { showVoiceReminders },
+                NotificationRow.SNOOZE_OPTIONS,
             )
         ) { row ->
             when (row) {
@@ -242,6 +249,12 @@ fun NotificationsScreen(
                         summary = stringResource(Res.string.EPr_voiceRemindersEnabled_desc_enabled),
                         checked = voiceEnabled,
                         onCheckedChange = onVoice,
+                    )
+                NotificationRow.SNOOZE_OPTIONS ->
+                    PreferenceRow(
+                        title = stringResource(Res.string.snooze_menu_options_title),
+                        summary = stringResource(Res.string.snooze_menu_options_summary),
+                        onClick = onSnoozeMenuOptions,
                     )
             }
         }
@@ -366,6 +379,7 @@ private enum class NotificationRow {
     WEARABLE,
     BUNDLE,
     VOICE,
+    SNOOZE_OPTIONS,
 }
 
 @Composable
@@ -484,6 +498,82 @@ fun SnoozeTimeDialog(
                 ) {
                     Text(stringResource(Res.string.save))
                 }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun SnoozeMenuOptionsDialog(
+    currentOptions: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val initialSelected = remember(currentOptions) {
+        parseSnoozeOptionKeys(currentOptions).toSet()
+    }
+    var selectedKeys by remember(currentOptions) {
+        mutableStateOf(initialSelected)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(Res.string.snooze_menu_options_title))
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                ALL_SNOOZE_OPTION_DEFINITIONS.forEach { def ->
+                    val checked = selectedKeys.contains(def.key)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = checked,
+                                role = Role.Checkbox,
+                                onClick = {
+                                    selectedKeys = if (checked) {
+                                        if (selectedKeys.size > 1) selectedKeys - def.key else selectedKeys
+                                    } else {
+                                        selectedKeys + def.key
+                                    }
+                                },
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = null,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(def.label),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val orderedKeys = ALL_SNOOZE_OPTION_DEFINITIONS
+                        .map { it.key }
+                        .filter { selectedKeys.contains(it) }
+                    onSave(orderedKeys.joinToString(","))
+                }
+            ) {
+                Text(stringResource(Res.string.save))
             }
         },
         dismissButton = {

@@ -21,6 +21,8 @@ const val DEFAULT_QUIET_HOURS_END = 10 * 60 * 60 * 1000
 const val DEFAULT_SNOOZE_MINUTES = 5
 const val DEFAULT_LOCATION_UPDATE_INTERVAL = 15
 
+const val DEFAULT_SNOOZE_MENU_OPTIONS = "15m,30m,1h,evening,night,tomorrow_morning,tomorrow_afternoon"
+
 val DEFAULT_ALARMS: List<Alarm> = listOf(
     Alarm.whenStarted(0),
     Alarm.whenDue(0),
@@ -65,6 +67,7 @@ data class NotificationSettings(
     val voiceReminders: Boolean = false,
     val swipeToSnoozeEnabled: Boolean = false,
     val swipeToSnoozeMinutes: Int = DEFAULT_SNOOZE_MINUTES,
+    val snoozeMenuOptions: String = DEFAULT_SNOOZE_MENU_OPTIONS,
     val defaultRemindersEnabled: Boolean = true,
     val defaultReminderTime: Int = DEFAULT_REMINDER_TIME,
     val quietHoursEnabled: Boolean = false,
@@ -202,6 +205,7 @@ interface AppPreferences {
     suspend fun setVoiceReminders(value: Boolean)
     suspend fun setSwipeToSnoozeEnabled(value: Boolean)
     suspend fun setSwipeToSnoozeMinutes(value: Int)
+    suspend fun setSnoozeMenuOptions(value: String)
     suspend fun setDefaultRemindersEnabled(value: Boolean)
     suspend fun setDefaultReminderTime(value: Int)
     suspend fun setQuietHoursEnabled(value: Boolean)

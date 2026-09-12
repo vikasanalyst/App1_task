@@ -76,6 +76,7 @@ fun NotificationsContent(
         onBundle = { viewModel.updateBundle(it) },
         onVoice = { viewModel.updateVoice(it) },
         onMoreSettings = { onMoreSettings?.invoke() },
+        onSnoozeMenuOptions = { viewModel.openSnoozeOptionsDialog() },
         onSwipeToSnooze = { viewModel.updateSwipeToSnooze(it) },
         onSnoozeTime = { viewModel.openSnoozeDialog() },
         onDefaultReminders = { viewModel.updateDefaultReminders(it) },
@@ -85,6 +86,14 @@ fun NotificationsContent(
         onQuietEnd = { viewModel.openTimePicker(TimePickerTarget.QUIET_HOURS_END) },
         bottomInsets = bottomInsets,
     )
+
+    if (viewModel.showSnoozeOptionsDialog) {
+        SnoozeMenuOptionsDialog(
+            currentOptions = settings.snoozeMenuOptions,
+            onSave = { viewModel.updateSnoozeMenuOptions(it) },
+            onDismiss = { viewModel.dismissSnoozeOptionsDialog() },
+        )
+    }
 
     if (viewModel.showSnoozeDialog) {
         SnoozeTimeDialog(

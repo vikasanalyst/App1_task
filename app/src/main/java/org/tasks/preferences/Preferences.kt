@@ -110,6 +110,9 @@ class Preferences @JvmOverloads constructor(
             R.string.p_rmd_swipe_to_snooze_time_minutes,
             notificationDefaults.swipeToSnoozeMinutes
         ),
+        snoozeMenuOptions = getStringValue(
+            R.string.p_snooze_menu_options
+        ) ?: notificationDefaults.snoozeMenuOptions,
         defaultRemindersEnabled = getBoolean(
             R.string.p_rmd_time_enabled,
             notificationDefaults.defaultRemindersEnabled
@@ -144,6 +147,12 @@ class Preferences @JvmOverloads constructor(
 
     override suspend fun setSwipeToSnoozeMinutes(value: Int) =
         setStringFromInteger(R.string.p_rmd_swipe_to_snooze_time_minutes, value)
+
+    override suspend fun setSnoozeMenuOptions(value: String) =
+        setString(R.string.p_snooze_menu_options, value)
+
+    val snoozeMenuOptions: String
+        get() = getStringValue(R.string.p_snooze_menu_options) ?: DEFAULT_SNOOZE_MENU_OPTIONS
 
     override suspend fun setDefaultRemindersEnabled(value: Boolean) =
         setBoolean(R.string.p_rmd_time_enabled, value)

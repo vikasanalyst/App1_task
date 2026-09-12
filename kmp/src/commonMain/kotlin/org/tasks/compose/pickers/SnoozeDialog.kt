@@ -29,14 +29,15 @@ fun SnoozeDialog(
     visible: Boolean,
     loadTimes: suspend () -> QuickPickTimes,
     is24Hour: Boolean,
+    configuredKeys: List<String>? = null,
     onSelected: (Long) -> Unit,
     onPickDateTime: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val defaults = remember { snoozeOptions(QuickPickTimes()) }
-    val options by produceState(defaults, visible) {
+    val defaults = remember(configuredKeys) { snoozeOptions(QuickPickTimes(), configuredKeys = configuredKeys) }
+    val options by produceState(defaults, visible, configuredKeys) {
         if (visible) {
-            runCatching { loadTimes() }.getOrNull()?.let { value = snoozeOptions(it) }
+            runCatching { loadTimes() }.getOrNull()?.let { value = snoozeOptions(it, configuredKeys = configuredKeys) }
         }
     }
     CustomDialog(visible = visible, onDismiss = onDismiss) {

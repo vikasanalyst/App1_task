@@ -71,6 +71,9 @@ open class NotificationsViewModel(
     var showSnoozeDialog by mutableStateOf(false)
         private set
 
+    var showSnoozeOptionsDialog by mutableStateOf(false)
+        private set
+
     var timePickerTarget by mutableStateOf<TimePickerTarget?>(null)
         private set
 
@@ -165,6 +168,23 @@ open class NotificationsViewModel(
 
     fun dismissSnoozeDialog() {
         showSnoozeDialog = false
+    }
+
+    fun openSnoozeOptionsDialog() {
+        showSnoozeOptionsDialog = true
+    }
+
+    fun dismissSnoozeOptionsDialog() {
+        showSnoozeOptionsDialog = false
+    }
+
+    fun updateSnoozeMenuOptions(options: String) {
+        settings = settings.copy(snoozeMenuOptions = options)
+        showSnoozeOptionsDialog = false
+        persist {
+            appPreferences.setSnoozeMenuOptions(options)
+            rescheduleNotifications(ReminderChange.ON_SCREEN)
+        }
     }
 
     fun updateDefaultReminders(enabled: Boolean) {

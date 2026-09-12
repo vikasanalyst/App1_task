@@ -36,6 +36,7 @@ import org.tasks.reminders.SnoozeActivity
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.tasks.reminders.SnoozeOption
+import org.tasks.reminders.parseSnoozeOptionKeys
 import org.tasks.reminders.snoozeOptions
 import org.tasks.themes.ColorProvider
 import org.tasks.time.DateTime
@@ -484,7 +485,8 @@ class NotificationManager @Inject constructor(
             return TaskNotification.Stale
         }
 
-        val snoozeOptions = snoozeOptions(preferences.quickPickTimes)
+        val configuredKeys = parseSnoozeOptionKeys(preferences.snoozeMenuOptions)
+        val snoozeOptions = snoozeOptions(preferences.quickPickTimes, configuredKeys = configuredKeys)
         val (completeLabel, snoozeActionLabel, snoozeLabels) = actionLabels(snoozeOptions)
 
         // read properties
