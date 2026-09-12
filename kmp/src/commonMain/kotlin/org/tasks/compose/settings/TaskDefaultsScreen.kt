@@ -278,7 +278,7 @@ fun TaskDefaultsScreen(
             stringResource(Res.string.TEA_control_repeat),
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
         )
-        CardGroup(listOf(RecurrenceRow.RECURRENCE, RecurrenceRow.REPEAT_FROM)) { row ->
+        CardGroup(listOf(RecurrenceRow.RECURRENCE)) { row ->
             when (row) {
                 RecurrenceRow.RECURRENCE ->
                     PreferenceRow(
@@ -287,12 +287,7 @@ fun TaskDefaultsScreen(
                         summary = recurrenceSummary,
                         onClick = onRecurrence,
                     )
-                RecurrenceRow.REPEAT_FROM ->
-                    PreferenceRow(
-                        title = stringResource(Res.string.repeats_from),
-                        summary = RepeatFromOptions.label(settings.defaultRecurrenceFrom),
-                        onClick = onRecurrenceFrom,
-                    )
+                else -> {}
             }
         }
 

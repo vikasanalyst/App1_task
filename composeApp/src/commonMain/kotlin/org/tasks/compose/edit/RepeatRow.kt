@@ -60,27 +60,8 @@ fun RepeatRow(
         modifier = modifier,
         title = stringResource(Res.string.TEA_control_repeat),
         icon = TasksIcons.REPEAT,
-        content = if (repeats == null) {
-            null
-        } else {
-            {
-                RepeatFromRow(
-                    repeatFrom = repeatFrom,
-                    onClick = { showRepeatFromPicker = true },
-                )
-            }
-        },
+        content = null,
     )
-    if (showRepeatFromPicker) {
-        RepeatFromPickerSheet(
-            repeatFrom = repeatFrom,
-            onSelected = {
-                onRepeatFromChanged(it)
-                showRepeatFromPicker = false
-            },
-            onDismiss = { showRepeatFromPicker = false },
-        )
-    }
 }
 
 @Composable

@@ -150,28 +150,15 @@ fun MainSettingsScreen(
     ) {
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
-        // Pro/tasks.org card
-        if (proCardState != null) {
-            AccountSettingsCard(
-                state = proCardState,
-                onClick = onProCardClick,
-                modifier = Modifier.padding(horizontal = SettingsContentPadding),
-                environmentLabel = environmentLabel,
-            )
-            Spacer(modifier = Modifier.height(SettingsContentPadding))
-        }
-
-        // Accounts card group
-        val hasTasksOrg = proCardState is ProCardState.TasksOrgAccount
-        if (accounts.isNotEmpty() || !hasTasksOrg) {
-            val totalAccountItems = accounts.size + if (!hasTasksOrg) 1 else 0
+        // Local Accounts card group
+        if (accounts.isNotEmpty()) {
             Column(
                 modifier = Modifier.padding(horizontal = SettingsContentPadding),
                 verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
             ) {
                 accounts.forEachIndexed { index, account ->
                     SettingsItemCard(
-                        position = CardPosition.forIndex(index, totalAccountItems),
+                        position = CardPosition.forIndex(index, accounts.size),
                     ) {
                         AccountRow(
                             account = account,
@@ -179,47 +166,9 @@ fun MainSettingsScreen(
                         )
                     }
                 }
-                if (!hasTasksOrg) {
-                    SettingsItemCard(
-                        position = if (accounts.isEmpty()) CardPosition.Only else CardPosition.Last,
-                    ) {
-                        PreferenceRow(
-                            title = stringResource(Res.string.add_account),
-                            icon = Icons.Outlined.Add,
-                            onClick = onAddAccountClick
-                        )
-                    }
-                }
             }
             Spacer(modifier = Modifier.height(SettingsContentPadding))
         }
-
-        Column(
-            modifier = Modifier.padding(horizontal = SettingsContentPadding),
-            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
-        ) {
-            if (showDesktopLinking) {
-                SettingsItemCard(position = CardPosition.First) {
-                    PreferenceRow(
-                        title = stringResource(Res.string.link_desktop),
-                        summary = stringResource(Res.string.link_desktop_description),
-                        icon = Icons.Outlined.Laptop,
-                        onClick = onLinkDesktopClick,
-                    )
-                }
-            }
-            SettingsItemCard(
-                position = if (showDesktopLinking) CardPosition.Last else CardPosition.Only,
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.works_with_tasks),
-                    summary = stringResource(Res.string.works_with_tasks_description),
-                    icon = Icons.Outlined.Extension,
-                    onClick = { onSettingsClick(SettingsDestination.WorksWith) },
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         SettingsCategories(
             showBackupWarning = showBackupWarning,

@@ -708,7 +708,6 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
     private fun setupToolbarMenu() {
         val toolbar = binding.toolbar
         toolbar.setOnMenuItemClickListener(this)
-        toolbar.overflowIcon = getDrawable(requireContext(), R.drawable.ic_outline_settings_24px)
         val menu = toolbar.menu
         menu.clear()
         toolbar.inflateMenu(R.menu.menu_task_list_fragment_top)

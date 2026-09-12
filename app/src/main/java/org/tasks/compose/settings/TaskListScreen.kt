@@ -94,34 +94,11 @@ fun TaskListScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            SettingsItemCard(position = CardPosition.First) {
+            SettingsItemCard(position = CardPosition.Only) {
                 SwitchPreferenceRow(
                     title = stringResource(R.string.EPr_fullTask_title),
                     checked = showFullTitle,
                     onCheckedChange = onShowFullTitle,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.show_description),
-                    checked = showDescription,
-                    onCheckedChange = onShowDescription,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.show_full_description),
-                    checked = showFullDescription,
-                    enabled = showDescription,
-                    onCheckedChange = onShowFullDescription,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Last) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.linkify),
-                    summary = stringResource(R.string.linkify_description),
-                    checked = showLinks,
-                    onCheckedChange = onShowLinks,
                 )
             }
         }
@@ -152,46 +129,11 @@ fun TaskListScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            SettingsItemCard(position = CardPosition.First) {
+            SettingsItemCard(position = CardPosition.Only) {
                 PreferenceRow(
                     title = stringResource(R.string.chip_appearance),
                     summary = chipAppearanceSummary,
                     onClick = onChipAppearance,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.subtasks),
-                    checked = subtaskChips,
-                    onCheckedChange = onSubtaskChips,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.start_date),
-                    checked = startDateChips,
-                    onCheckedChange = onStartDateChips,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.places),
-                    checked = placeChips,
-                    onCheckedChange = onPlaceChips,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Middle) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.lists),
-                    checked = listChips,
-                    onCheckedChange = onListChips,
-                )
-            }
-            SettingsItemCard(position = CardPosition.Last) {
-                SwitchPreferenceRow(
-                    title = stringResource(R.string.tags),
-                    checked = tagChips,
-                    onCheckedChange = onTagChips,
                 )
             }
         }
