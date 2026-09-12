@@ -15,13 +15,9 @@ import org.tasks.data.entity.Alarm
 import org.tasks.reminders.alarmText
 import org.tasks.viewmodel.TaskDefaultsViewModel
 import org.tasks.viewmodel.TaskDefaultsViewModel.ListPickerTarget
-import tasks.kmp.generated.resources.EPr_default_importance_title
-import tasks.kmp.generated.resources.EPr_default_location_reminder_title
 import tasks.kmp.generated.resources.EPr_default_reminders_mode_title
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.default_due_date
-import tasks.kmp.generated.resources.default_start_date
-import tasks.kmp.generated.resources.location_update_interval_title
 import tasks.kmp.generated.resources.no_reminders
 import tasks.kmp.generated.resources.repeats_from
 
@@ -30,11 +26,9 @@ fun TaskDefaultsContent(
     viewModel: TaskDefaultsViewModel,
     is24HourFormat: Boolean,
     onDefaultList: () -> Unit,
-    onDefaultTags: () -> Unit,
     onCalendar: () -> Unit,
     onRecurrence: () -> Unit,
     onReminders: () -> Unit,
-    onLocation: () -> Unit,
     bottomInsets: @Composable () -> Unit = {},
 ) {
     if (!viewModel.loaded) {
@@ -52,32 +46,18 @@ fun TaskDefaultsContent(
     TaskDefaultsScreen(
         settings = settings,
         defaultListName = viewModel.defaultListName,
-        defaultTagsSummary = viewModel.defaultTagsSummary,
         calendarName = viewModel.calendarName,
         recurrenceSummary = viewModel.recurrenceSummary,
         remindersSummary = remindersSummary(settings.defaultAlarms, is24HourFormat),
-        locationName = viewModel.locationName,
-        hasDefaultLocation = viewModel.hasDefaultLocation,
         showCalendar = viewModel.showCalendar,
         showRingMode = viewModel.showRingMode,
-        showLocation = viewModel.showLocation,
         onAddToTop = { viewModel.updateAddToTop(it) },
         onDefaultList = onDefaultList,
-        onDefaultTags = onDefaultTags,
-        onImportance = { viewModel.openListPicker(ListPickerTarget.PRIORITY) },
-        onStartDate = { viewModel.openListPicker(ListPickerTarget.START_DATE) },
         onDueDate = { viewModel.openListPicker(ListPickerTarget.DUE_DATE) },
         onCalendar = onCalendar,
         onRecurrence = onRecurrence,
-        onRecurrenceFrom = { viewModel.openListPicker(ListPickerTarget.REPEAT_FROM) },
         onReminders = onReminders,
         onRemindersMode = { viewModel.openListPicker(ListPickerTarget.RING_MODE) },
-        onLocation = onLocation,
-        onDeleteLocation = { viewModel.setDefaultLocation(null) },
-        onLocationReminder = { viewModel.openListPicker(ListPickerTarget.LOCATION_REMINDER) },
-        onLocationUpdateInterval = {
-            viewModel.openListPicker(ListPickerTarget.LOCATION_UPDATE_INTERVAL)
-        },
         bottomInsets = bottomInsets,
     )
 
@@ -106,22 +86,22 @@ private fun remindersSummary(alarms: List<Alarm>, is24HourFormat: Boolean): Stri
 
 private val ListPickerTarget.title: StringResource
     get() = when (this) {
-        ListPickerTarget.PRIORITY -> Res.string.EPr_default_importance_title
-        ListPickerTarget.START_DATE -> Res.string.default_start_date
+        ListPickerTarget.PRIORITY -> error("Removed")
+        ListPickerTarget.START_DATE -> error("Removed")
         ListPickerTarget.DUE_DATE -> Res.string.default_due_date
         ListPickerTarget.REPEAT_FROM -> Res.string.repeats_from
         ListPickerTarget.RING_MODE -> Res.string.EPr_default_reminders_mode_title
-        ListPickerTarget.LOCATION_REMINDER -> Res.string.EPr_default_location_reminder_title
-        ListPickerTarget.LOCATION_UPDATE_INTERVAL -> Res.string.location_update_interval_title
+        ListPickerTarget.LOCATION_REMINDER -> error("Removed")
+        ListPickerTarget.LOCATION_UPDATE_INTERVAL -> error("Removed")
     }
 
 private val ListPickerTarget.options: List<Pair<Int, StringResource>>
     get() = when (this) {
-        ListPickerTarget.PRIORITY -> PriorityOptions
-        ListPickerTarget.START_DATE -> StartDateOptions
+        ListPickerTarget.PRIORITY -> emptyList()
+        ListPickerTarget.START_DATE -> emptyList()
         ListPickerTarget.DUE_DATE -> DueDateOptions
         ListPickerTarget.REPEAT_FROM -> RepeatFromOptions
         ListPickerTarget.RING_MODE -> RingModeOptions
-        ListPickerTarget.LOCATION_REMINDER -> LocationReminderOptions
-        ListPickerTarget.LOCATION_UPDATE_INTERVAL -> LocationUpdateIntervalOptions
+        ListPickerTarget.LOCATION_REMINDER -> emptyList()
+        ListPickerTarget.LOCATION_UPDATE_INTERVAL -> emptyList()
     }

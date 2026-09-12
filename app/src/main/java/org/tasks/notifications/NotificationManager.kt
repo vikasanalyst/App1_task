@@ -293,6 +293,9 @@ class NotificationManager @Inject constructor(
                             .setGroup(if (useGroupKey) GROUP_KEY else notification.taskId.toString())
                             .setGroupAlertBehavior(
                                     if (alert) NotificationCompat.GROUP_ALERT_CHILDREN else NotificationCompat.GROUP_ALERT_SUMMARY)
+                    if (alert) {
+                        builder.setWhen(currentTimeMillis())
+                    }
                     val notifyResult = notify(
                         notification.taskId,
                         builder,
@@ -330,9 +333,8 @@ class NotificationManager @Inject constructor(
         if (!permissionChecker.canNotify()) {
             return NotifyResult(posted = false)
         }
-        if (preUpsideDownCake()) {
-            builder.setLocalOnly(!preferences.getBoolean(R.string.p_wearable_notifications, true))
-        }
+        val wearableEnabled = preferences.getBoolean(R.string.p_wearable_notifications, true)
+        builder.setLocalOnly(!wearableEnabled)
         val notification = builder.build()
         var ringTimes = if (fiveTimes) 5 else 1
         if (alert && nonstop) {
@@ -340,9 +342,10 @@ class NotificationManager @Inject constructor(
             ringTimes = 1
         }
         if (preferences.usePersistentReminders()) {
-            notification.flags = notification.flags or
-                    NotificationCompat.FLAG_NO_CLEAR or
-                    NotificationCompat.FLAG_ONGOING_EVENT
+            notification.flags = notification.flags or NotificationCompat.FLAG_NO_CLEAR
+            if (!wearableEnabled) {
+                notification.flags = notification.flags or NotificationCompat.FLAG_ONGOING_EVENT
+            }
         }
         val deleteIntent = Intent(context, NotificationClearedReceiver::class.java)
         deleteIntent.putExtra(EXTRA_NOTIFICATION_ID, notificationId)
@@ -420,9 +423,13 @@ class NotificationManager @Inject constructor(
                         ticker.joinToString(localized.getString(R.string.list_separator_with_space)))
                 .setGroupAlertBehavior(
                         if (notify) NotificationCompat.GROUP_ALERT_SUMMARY else NotificationCompat.GROUP_ALERT_CHILDREN)
-        notificationDao.latestTimestamp()?.let { builder.setWhen(it) }
+        if (notify) {
+            builder.setWhen(currentTimeMillis())
+        } else {
+            notificationDao.latestTimestamp()?.let { builder.setWhen(it) }
+        }
         val snoozeIntent = SnoozeActivity.newIntent(context, taskIds)
-        builder.addAction(
+        val snoozeAction = NotificationCompat.Action.Builder(
                 R.drawable.ic_snooze_white_24dp,
                 localized.getString(R.string.snooze_all),
                 PendingIntent.getActivity(
@@ -431,7 +438,9 @@ class NotificationManager @Inject constructor(
                     snoozeIntent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
                 )
-        )
+        ).build()
+        builder.addAction(snoozeAction)
+        builder.extend(NotificationCompat.WearableExtender().addAction(snoozeAction))
         notify(SUMMARY_NOTIFICATION_ID.toLong(), builder, notify, nonStop, fiveTimes)
     }
 

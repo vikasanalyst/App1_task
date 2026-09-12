@@ -35,6 +35,12 @@ class NotificationWork @AssistedInject constructor(
         nextAlarm = alarmService.triggerAlarms {
             notifier.triggerNotifications(it)
         }
+        if (preferences.usePersistentReminders()) {
+            val activeNotifications = notificationDao.getAllOrdered()
+            if (activeNotifications.isNotEmpty()) {
+                notifier.triggerNotifications(activeNotifications)
+            }
+        }
         return Result.success()
     }
 

@@ -58,20 +58,6 @@ class TaskDefaults : Fragment() {
         viewModel.setDefaultList(it)
     }
 
-    private val locationLauncher = registerForActivityResult(StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val place = result.data?.getParcelableExtra<Place>(EXTRA_PLACE)
-            viewModel.setDefaultLocation(place)
-        }
-    }
-
-    private val tagsLauncher = registerForActivityResult(StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val tags = result.data?.getParcelableArrayListExtra<TagData>(EXTRA_SELECTED)
-            viewModel.setDefaultTags(tags.orEmpty())
-        }
-    }
-
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -109,16 +95,6 @@ class TaskDefaults : Fragment() {
                         listsOnly = true,
                     )
                 },
-                onDefaultTags = {
-                    lifecycleScope.launch {
-                        val intent = Intent(context, TagPickerActivity::class.java)
-                            .putParcelableArrayListExtra(
-                                EXTRA_SELECTED,
-                                ArrayList(viewModel.defaultTags())
-                            )
-                        tagsLauncher.launch(intent)
-                    }
-                },
                 onCalendar = {
                     newCalendarPicker(viewModel.settings.defaultCalendar)
                         .show(parentFragmentManager, FRAG_TAG_CALENDAR_PICKER)
@@ -133,11 +109,6 @@ class TaskDefaults : Fragment() {
                         .show(parentFragmentManager, FRAG_TAG_BASIC_RECURRENCE)
                 },
                 onReminders = { showDefaultReminders = true },
-                onLocation = {
-                    locationLauncher.launch(
-                        Intent(context, LocationPickerActivity::class.java),
-                    )
-                },
                 bottomInsets = {
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 },
