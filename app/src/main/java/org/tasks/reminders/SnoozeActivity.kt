@@ -22,11 +22,10 @@ import org.tasks.analytics.Firebase
 import org.tasks.compose.pickers.SnoozeDialog
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.extensions.Context.toast
+import org.tasks.kmp.formatTime
 import org.tasks.preferences.Preferences
 import org.tasks.themes.TasksTheme
 import org.tasks.themes.Theme
-import org.tasks.time.DateFormatter
-import org.tasks.time.DateStyle
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import javax.inject.Inject
 
@@ -83,8 +82,7 @@ class SnoozeActivity : AppCompatActivity() {
 
     private fun snoozeForTime(time: Long) {
         firebase.logEvent(R.string.event_notification, R.string.param_type to "snooze_time")
-        val formattedTime = DateFormatter.create(is24HourFormat).relativeDateTime(time, DateStyle.FULL)
-        toast(R.string.snoozed_until, formattedTime, duration = Toast.LENGTH_SHORT)
+        toast(R.string.snoozed_until, formatTime(time, is24HourFormat), duration = Toast.LENGTH_SHORT)
         lifecycleScope.launch(NonCancellable) {
             alarmService.snooze(time, taskIds)
         }
