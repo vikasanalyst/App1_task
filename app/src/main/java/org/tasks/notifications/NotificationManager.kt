@@ -556,82 +556,70 @@ class NotificationManager @Inject constructor(
                 completeLabel,
                 completePendingIntent)
                 .build()
-        val snoozeIntent = SnoozeActivity.newIntent(context, id)
-        val snoozePendingIntent = PendingIntent.getActivity(
-            context,
-            id.toInt(),
-            snoozeIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
+
+        val action2 = buildNotificationAction(preferences.notificationAction2, id, 1, snoozeActionLabel)
+        val action3 = buildNotificationAction(preferences.notificationAction3, id, 2, snoozeActionLabel)
+
         val wearableExtender = NotificationCompat.WearableExtender()
         if (!task.readOnly) {
             wearableExtender.addAction(completeAction)
-        }
-        for ((snoozeOption, snoozeLabel) in snoozeOptions.zip(snoozeLabels)) {
-            val timestamp = snoozeOption.timestamp
-            val wearableIntent = SnoozeActivity.newIntent(context, id)
-            wearableIntent.action = String.format("snooze-%s-%s", id, timestamp)
-            wearableIntent.putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, timestamp)
-            val wearablePendingIntent = PendingIntent.getActivity(
-                context,
-                id.toInt(),
-                wearableIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-            wearableExtender.addAction(
-                    NotificationCompat.Action.Builder(
-                            R.drawable.ic_snooze_white_24dp,
-                            snoozeLabel,
-                            wearablePendingIntent)
-                            .build())
-        }
-        if (!task.readOnly) {
             builder.addAction(completeAction)
         }
-        val now = currentTimeMillis()
-        val snooze15mTime = (now + 15 * ONE_MINUTE).startOfMinute()
-        val snooze15mIntent = SnoozeActivity.newIntent(context, id).apply {
-            action = "snooze-$id-15m"
-            putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, snooze15mTime)
+        action2?.let {
+            wearableExtender.addAction(it)
+            builder.addAction(it)
         }
-        val snooze15mPendingIntent = PendingIntent.getActivity(
-            context,
-            id.toInt() + 100_000,
-            snooze15mIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        builder.addAction(
-            R.drawable.ic_snooze_white_24dp,
-            "+15min",
-            snooze15mPendingIntent
-        )
-
-        val snooze1hTime = (now + ONE_HOUR).startOfMinute()
-        val snooze1hIntent = SnoozeActivity.newIntent(context, id).apply {
-            action = "snooze-$id-1h"
-            putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, snooze1hTime)
+        action3?.let {
+            wearableExtender.addAction(it)
+            builder.addAction(it)
         }
-        val snooze1hPendingIntent = PendingIntent.getActivity(
-            context,
-            id.toInt() + 200_000,
-            snooze1hIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        builder.addAction(
-            R.drawable.ic_snooze_white_24dp,
-            "+1hr",
-            snooze1hPendingIntent
-        )
-
-        builder.addAction(
-            R.drawable.ic_snooze_white_24dp,
-            snoozeActionLabel,
-            snoozePendingIntent
-        )
 
         return TaskNotification.Ready(
             builder.extend(wearableExtender)
         )
+    }
+
+    private suspend fun buildNotificationAction(
+        actionKey: String,
+        taskId: Long,
+        slotIndex: Int,
+        snoozeActionLabel: String,
+    ): NotificationCompat.Action? {
+        if (actionKey == org.tasks.reminders.NOTIFICATION_ACTION_KEY_NONE || actionKey.isBlank()) {
+            return null
+        }
+        if (actionKey == org.tasks.reminders.NOTIFICATION_ACTION_KEY_SNOOZE_DIALOG) {
+            val snoozeIntent = SnoozeActivity.newIntent(context, taskId)
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                taskId.toInt() + slotIndex * 100_000,
+                snoozeIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            return NotificationCompat.Action.Builder(
+                R.drawable.ic_snooze_white_24dp,
+                snoozeActionLabel,
+                pendingIntent
+            ).build()
+        }
+        val quickPickTimes = preferences.quickPickTimes
+        val option = org.tasks.reminders.resolveNotificationAction(actionKey, quickPickTimes) ?: return null
+        val label = org.tasks.reminders.notificationActionButtonLabel(actionKey).ifBlank { getString(option.label) }
+        val intent = SnoozeActivity.newIntent(context, taskId).apply {
+            action = "snooze-$taskId-$actionKey-${option.timestamp}"
+            putExtra(SnoozeActivity.EXTRA_SNOOZE_TIME, option.timestamp)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            taskId.toInt() + slotIndex * 100_000,
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return NotificationCompat.Action.Builder(
+            R.drawable.ic_snooze_white_24dp,
+            label,
+            pendingIntent
+        ).build()
     }
 
     @SuppressLint("MissingPermission")

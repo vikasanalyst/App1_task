@@ -83,7 +83,12 @@ import tasks.kmp.generated.resources.save
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.snooze_menu_options_title
 import tasks.kmp.generated.resources.snooze_menu_options_summary
+import tasks.kmp.generated.resources.notification_action_2_title
+import tasks.kmp.generated.resources.notification_action_3_title
+import tasks.kmp.generated.resources.notification_actions_section
 import org.tasks.reminders.ALL_SNOOZE_OPTION_DEFINITIONS
+import org.tasks.reminders.ALL_NOTIFICATION_ACTION_DEFINITIONS
+import org.tasks.reminders.notificationActionLabelResource
 import org.tasks.reminders.parseSnoozeOptionKeys
 
 val SnoozeTimes: List<Pair<Int, StringResource>> = listOf(
@@ -132,6 +137,8 @@ fun NotificationsScreen(
     voiceEnabled: Boolean,
     swipeToSnoozeEnabled: Boolean,
     swipeToSnoozeMinutes: Int,
+    notificationAction2: String = "15m",
+    notificationAction3: String = "1h",
     defaultRemindersEnabled: Boolean,
     defaultReminderTime: Int,
     quietHoursEnabled: Boolean,
@@ -147,6 +154,8 @@ fun NotificationsScreen(
     onVoice: (Boolean) -> Unit,
     onMoreSettings: () -> Unit,
     onSnoozeMenuOptions: () -> Unit = {},
+    onNotificationAction2: () -> Unit = {},
+    onNotificationAction3: () -> Unit = {},
     onSwipeToSnooze: (Boolean) -> Unit,
     onSnoozeTime: () -> Unit,
     onDefaultReminders: (Boolean) -> Unit,
@@ -266,6 +275,30 @@ fun NotificationsScreen(
                     summary = moreSettingsSummary,
                     icon = Icons.AutoMirrored.Outlined.OpenInNew,
                     onClick = onMoreSettings,
+                )
+            }
+        }
+
+        SectionHeader(
+            stringResource(Res.string.notification_actions_section),
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+        )
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            SettingsItemCard(position = CardPosition.First) {
+                PreferenceRow(
+                    title = stringResource(Res.string.notification_action_2_title),
+                    summary = stringResource(notificationActionLabelResource(notificationAction2)),
+                    onClick = onNotificationAction2,
+                )
+            }
+            SettingsItemCard(position = CardPosition.Last) {
+                PreferenceRow(
+                    title = stringResource(Res.string.notification_action_3_title),
+                    summary = stringResource(notificationActionLabelResource(notificationAction3)),
+                    onClick = onNotificationAction3,
                 )
             }
         }
@@ -576,6 +609,62 @@ fun SnoozeMenuOptionsDialog(
                 Text(stringResource(Res.string.save))
             }
         },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun NotificationActionDialogPicker(
+    title: StringResource,
+    selectedKey: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(title))
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                ALL_NOTIFICATION_ACTION_DEFINITIONS.forEach { def ->
+                    val selected = selectedKey == def.key
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSelect(def.key)
+                                    onDismiss()
+                                },
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(def.label),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.cancel))

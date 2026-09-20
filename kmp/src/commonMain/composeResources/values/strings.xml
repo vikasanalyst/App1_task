@@ -638,10 +638,17 @@
     <string name="swipe_to_snooze_minutes_label">Minutes</string>
     <string name="rmd_NoA_done">Complete</string>
     <string name="rmd_NoA_snooze">Snooze</string>
+    <string name="TAd_actionEditTask">Edit</string>
+    <string name="task_completed">Task completed</string>
     <string name="snoozed_reminder">Snoozed reminder</string>
     <string name="action_open">Open</string>
     <string name="snooze_menu_options_title">Notification snooze options</string>
     <string name="snooze_menu_options_summary">Choose which options appear in the snooze menu</string>
+    <string name="notification_action_2_title">Notification button 2</string>
+    <string name="notification_action_3_title">Notification button 3</string>
+    <string name="notification_actions_section">Notification actions</string>
+    <string name="snooze_dialog_option">Snooze dialog…</string>
+    <string name="none_option">None</string>
     <string name="snooze_option_10_min">In 10 minutes</string>
     <string name="snooze_option_15_min">In 15 minutes</string>
     <string name="snooze_option_30_min">In 30 minutes</string>

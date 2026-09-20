@@ -113,6 +113,12 @@ class Preferences @JvmOverloads constructor(
         snoozeMenuOptions = getStringValue(
             R.string.p_snooze_menu_options
         ) ?: notificationDefaults.snoozeMenuOptions,
+        notificationAction2 = getStringValue(
+            R.string.p_notification_action_2
+        ) ?: notificationDefaults.notificationAction2,
+        notificationAction3 = getStringValue(
+            R.string.p_notification_action_3
+        ) ?: notificationDefaults.notificationAction3,
         defaultRemindersEnabled = getBoolean(
             R.string.p_rmd_time_enabled,
             notificationDefaults.defaultRemindersEnabled
@@ -151,8 +157,20 @@ class Preferences @JvmOverloads constructor(
     override suspend fun setSnoozeMenuOptions(value: String) =
         setString(R.string.p_snooze_menu_options, value)
 
+    override suspend fun setNotificationAction2(value: String) =
+        setString(R.string.p_notification_action_2, value)
+
+    override suspend fun setNotificationAction3(value: String) =
+        setString(R.string.p_notification_action_3, value)
+
     val snoozeMenuOptions: String
         get() = getStringValue(R.string.p_snooze_menu_options) ?: DEFAULT_SNOOZE_MENU_OPTIONS
+
+    val notificationAction2: String
+        get() = getStringValue(R.string.p_notification_action_2) ?: DEFAULT_NOTIFICATION_ACTION_2
+
+    val notificationAction3: String
+        get() = getStringValue(R.string.p_notification_action_3) ?: DEFAULT_NOTIFICATION_ACTION_3
 
     override suspend fun setDefaultRemindersEnabled(value: Boolean) =
         setBoolean(R.string.p_rmd_time_enabled, value)

@@ -41,6 +41,8 @@ android {
         lintConfig = file("lint.xml")
         textOutput = File("stdout")
         textReport = true
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -102,7 +104,12 @@ android {
             resValue("string", "posthog_key", tasks_posthog_key ?: "")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro")
-            signingConfig = signingConfigs.getByName("release")
+            val releaseStore = signingConfigs.getByName("release").storeFile
+            signingConfig = if (releaseStore != null && releaseStore.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

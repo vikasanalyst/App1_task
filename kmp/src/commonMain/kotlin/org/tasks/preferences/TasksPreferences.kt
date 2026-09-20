@@ -103,6 +103,8 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
         val swipeToSnoozeEnabled = booleanPreferencesKey("swipe_to_snooze_enabled")
         val swipeToSnoozeMinutes = intPreferencesKey("swipe_to_snooze_minutes")
         val snoozeMenuOptions = stringPreferencesKey("snooze_menu_options")
+        val notificationAction2 = stringPreferencesKey("notification_action_2")
+        val notificationAction3 = stringPreferencesKey("notification_action_3")
         val notificationsEnabled = booleanPreferencesKey("notifications_enabled")
         val screenClearedAtShutdown = booleanPreferencesKey("screen_cleared_at_shutdown")
         val notificationSession = stringPreferencesKey("notification_session")

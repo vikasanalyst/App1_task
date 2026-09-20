@@ -121,6 +121,7 @@ File %1$s contained %2$s.\n\n
   <string name="ring_nonstop">Ring nonstop</string>
   <string name="snooze_all">Snooze all</string>
   <string name="snoozed_until">Snoozed until %1$s</string>
+  <string name="task_completed">Task completed</string>
   <string name="rmd_EPr_rmd_time_desc">Notifications for all day tasks will appear at %1$s</string>
   <string name="repeat_option_custom">Custom…</string>
   <plurals name="task_count">

@@ -89,7 +89,7 @@ class TasksApplication : Application(), Configuration.Provider {
             defaultExceptionHandler?.uncaughtException(thread, throwable) ?: throw throwable
         }
         upgrade()
-        runBlocking {
+        scope.launch {
             tasksPreferences.set(TasksPreferences.syncOngoing, false)
             tasksPreferences.set(TasksPreferences.syncOngoingAndroid, false)
         }
@@ -102,7 +102,10 @@ class TasksApplication : Application(), Configuration.Provider {
                     Timber.d("Application.onResume")
                     localBroadcastManager.broadcastRefresh()
                     if (currentTimeMillis() - preferences.lastSync > TimeUnit.MINUTES.toMillis(5)) {
-                        syncAdapters.get().sync(SyncSource.APP_RESUME)
+                        scope.launch {
+                            kotlinx.coroutines.delay(1500)
+                            syncAdapters.get().sync(SyncSource.APP_RESUME)
+                        }
                     }
                 }
 

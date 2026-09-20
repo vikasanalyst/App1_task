@@ -343,6 +343,10 @@ val commonModule = module {
                 tasksPreferences.set(TasksPreferences.swipeToSnoozeMinutes, value)
             override suspend fun setSnoozeMenuOptions(value: String) =
                 tasksPreferences.set(TasksPreferences.snoozeMenuOptions, value)
+            override suspend fun setNotificationAction2(value: String) =
+                tasksPreferences.set(TasksPreferences.notificationAction2, value)
+            override suspend fun setNotificationAction3(value: String) =
+                tasksPreferences.set(TasksPreferences.notificationAction3, value)
             override suspend fun setDefaultRemindersEnabled(value: Boolean) =
                 tasksPreferences.set(TasksPreferences.defaultRemindersEnabled, value)
             override suspend fun setDefaultReminderTime(value: Int) =
@@ -932,6 +936,14 @@ private fun PreferencesSnapshot.notificationSettings() = NotificationSettings(
     snoozeMenuOptions = get(
         TasksPreferences.snoozeMenuOptions,
         notificationDefaults.snoozeMenuOptions
+    ),
+    notificationAction2 = get(
+        TasksPreferences.notificationAction2,
+        notificationDefaults.notificationAction2
+    ),
+    notificationAction3 = get(
+        TasksPreferences.notificationAction3,
+        notificationDefaults.notificationAction3
     ),
     defaultRemindersEnabled = get(
         TasksPreferences.defaultRemindersEnabled,

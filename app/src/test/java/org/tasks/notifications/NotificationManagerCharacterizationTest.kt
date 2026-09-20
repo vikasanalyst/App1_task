@@ -80,6 +80,8 @@ class NotificationManagerCharacterizationTest {
             on { usePersistentReminders() } doReturn false
             on { quickPickTimes } doReturn QuickPickTimes()
             on { getBoolean(any<Int>(), any()) } doReturn false
+            on { notificationAction2 } doReturn "15m"
+            on { notificationAction3 } doReturn "1h"
         }
         markdownProvider.stub {
             on { markdown(anyBoolean(), anyBoolean()) } doReturn PassThroughMarkdown
@@ -271,7 +273,7 @@ class NotificationManagerCharacterizationTest {
             posted.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString(),
         )
         assertEquals(
-            listOf(getString(Res.string.rmd_NoA_done), "+15min", "+1hr", getString(Res.string.rmd_NoA_snooze)),
+            listOf(getString(Res.string.rmd_NoA_done), "+15min", "+1hr"),
             posted.actions.orEmpty().map { it.title.toString() },
         )
     }
@@ -283,7 +285,7 @@ class NotificationManagerCharacterizationTest {
         notificationManager.notifyTasks(listOf(notification(1L)), alert = true, nonstop = false, fiveTimes = false)
 
         assertEquals(
-            listOf("+15min", "+1hr", getString(Res.string.rmd_NoA_snooze)),
+            listOf("+15min", "+1hr"),
             built.getValue(1).actions.orEmpty().map { it.title.toString() },
         )
     }

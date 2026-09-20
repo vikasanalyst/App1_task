@@ -16,6 +16,9 @@ import org.tasks.TasksUrls
 import org.tasks.compose.pickers.TimePickerDialog
 import org.tasks.viewmodel.NotificationsViewModel
 import org.tasks.viewmodel.NotificationsViewModel.TimePickerTarget
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.notification_action_2_title
+import tasks.kmp.generated.resources.notification_action_3_title
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +65,8 @@ fun NotificationsContent(
         voiceEnabled = settings.voiceReminders,
         swipeToSnoozeEnabled = settings.swipeToSnoozeEnabled,
         swipeToSnoozeMinutes = settings.swipeToSnoozeMinutes,
+        notificationAction2 = settings.notificationAction2,
+        notificationAction3 = settings.notificationAction3,
         defaultRemindersEnabled = settings.defaultRemindersEnabled,
         defaultReminderTime = settings.defaultReminderTime,
         quietHoursEnabled = settings.quietHoursEnabled,
@@ -77,6 +82,8 @@ fun NotificationsContent(
         onVoice = { viewModel.updateVoice(it) },
         onMoreSettings = { onMoreSettings?.invoke() },
         onSnoozeMenuOptions = { viewModel.openSnoozeOptionsDialog() },
+        onNotificationAction2 = { viewModel.openAction2Dialog() },
+        onNotificationAction3 = { viewModel.openAction3Dialog() },
         onSwipeToSnooze = { viewModel.updateSwipeToSnooze(it) },
         onSnoozeTime = { viewModel.openSnoozeDialog() },
         onDefaultReminders = { viewModel.updateDefaultReminders(it) },
@@ -92,6 +99,24 @@ fun NotificationsContent(
             currentOptions = settings.snoozeMenuOptions,
             onSave = { viewModel.updateSnoozeMenuOptions(it) },
             onDismiss = { viewModel.dismissSnoozeOptionsDialog() },
+        )
+    }
+
+    if (viewModel.showAction2Dialog) {
+        NotificationActionDialogPicker(
+            title = Res.string.notification_action_2_title,
+            selectedKey = settings.notificationAction2,
+            onSelect = { viewModel.updateNotificationAction2(it) },
+            onDismiss = { viewModel.dismissAction2Dialog() },
+        )
+    }
+
+    if (viewModel.showAction3Dialog) {
+        NotificationActionDialogPicker(
+            title = Res.string.notification_action_3_title,
+            selectedKey = settings.notificationAction3,
+            onSelect = { viewModel.updateNotificationAction3(it) },
+            onDismiss = { viewModel.dismissAction3Dialog() },
         )
     }
 
