@@ -202,15 +202,6 @@ fun TaskEditScreen(
                 },
             )
         },
-        bottomBar = {
-            if (viewState.showComments && !viewState.isReadOnly) {
-                AndroidFragment<CommentBarFragment>(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(WindowInsets.navigationBars.asPaddingValues())
-                )
-            }
-        },
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -265,41 +256,6 @@ fun TaskEditScreen(
                             context.findActivity()?.hideKeyboardThen(showPicker) ?: showPicker()
                         },
                     )
-                    TAG_PRIORITY ->
-                        PriorityRow(
-                            priority = viewState.task.priority,
-                            onChangePriority = { editViewModel.setPriority(it) },
-                        )
-
-                    TAG_DESCRIPTION ->
-                        DescriptionRow(
-                            text = viewState.task.notes,
-                            onChanged = { text -> editViewModel.setDescription(text.toString().trim { it <= ' ' }) },
-                            linkify = if (viewState.linkify) linkify else null,
-                            markdownProvider = markdownProvider,
-                        )
-
-                    TAG_LIST -> {
-                        val listPickerLauncher = rememberLauncherForActivityResult(
-                            contract = ActivityResultContracts.StartActivityForResult()
-                        ) { it ->
-                            it.data
-                                ?.let { getParcelableExtra(it, EXTRA_FILTER, CaldavFilter::class.java) }
-                                ?.let { editViewModel.setList(it) }
-                        }
-                        ListRow(
-                            list = viewState.list,
-                            colorProvider = colorProvider,
-                            onClick = {
-                                listPickerLauncher.launch(
-                                    context = context,
-                                    selectedFilter = viewState.list,
-                                    listsOnly = true
-                                )
-                            }
-                        )
-                    }
-
                     TAG_CREATION ->
                         InfoRow(
                             creationDate = viewState.task.creationDate,
@@ -308,13 +264,10 @@ fun TaskEditScreen(
                             locale = locale,
                         )
 
-                    CalendarControlSet.TAG -> AndroidFragment<CalendarControlSet>()
                     StartDateControlSet.TAG -> AndroidFragment<StartDateControlSet>()
                     ReminderControlSet.TAG -> AndroidFragment<ReminderControlSet>()
                     LocationControlSet.TAG -> AndroidFragment<LocationControlSet>()
-                    FilesControlSet.TAG -> AndroidFragment<FilesControlSet>()
                     TimerControlSet.TAG -> AndroidFragment<TimerControlSet>()
-                    TagsControlSet.TAG -> AndroidFragment<TagsControlSet>()
                     RepeatControlSet.TAG -> {
                         val dueDate = editViewModel.dueDate.collectAsStateWithLifecycle().value
                         LaunchedEffect(dueDate) {
@@ -327,18 +280,9 @@ fun TaskEditScreen(
                             onRepeatFromChanged = { editViewModel.setRepeatFrom(it) },
                         )
                     }
-                    SubtaskControlSet.TAG -> AndroidFragment<SubtaskControlSet>()
-                    else -> throw IllegalArgumentException("Unknown row: $tag")
+                    else -> {}
                 }
                 HorizontalDivider()
-            }
-            if (viewState.showComments) {
-                CommentsRow(
-                    comments = comments,
-                    copyCommentToClipboard = { copyToClipboard(context, R.string.comment, it) },
-                    deleteComment = deleteComment,
-                    openImage = { FileHelper.startActionView(context, it) },
-                )
             }
             val beastMode = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()

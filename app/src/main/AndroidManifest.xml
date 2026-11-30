@@ -7,6 +7,7 @@
   <!-- ================================================== Used Permissions = -->
 
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
 
   <!-- ********************* -->
   <!-- maps and place search -->
@@ -30,6 +31,7 @@
   <!-- ************* -->
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <uses-permission
       android:name="android.permission.SCHEDULE_EXACT_ALARM"
       tools:ignore="ProtectedPermissions" />
@@ -392,25 +394,6 @@
     </provider>
 
     <provider
-      android:authorities="${applicationId}.tasksprovider"
-      android:exported="true"
-      android:name="com.todoroo.astrid.provider.Astrid2TaskProvider"
-      android:readPermission="${applicationId}.permission.READ_TASKS"/>
-
-    <provider
-      android:authorities="${applicationId}"
-      android:exported="true"
-      android:name="org.tasks.provider.TasksContentProvider"
-      android:readPermission="${applicationId}.permission.READ_TASKS"/>
-
-    <provider
-      android:authorities="${applicationId}.api"
-      android:exported="true"
-      android:name="org.tasks.api.TasksApiHiltProvider"
-      android:readPermission="${applicationId}.permission.READ_TASKS"
-      android:writePermission="${applicationId}.permission.WRITE_TASKS"/>
-
-    <provider
       android:authorities="${applicationId}.file_provider"
       android:exported="false"
       android:grantUriPermissions="true"
@@ -435,14 +418,6 @@
       android:name="org.dmfs.provider.tasks.TaskProvider"
       android:authorities="org.dmfs.tasks"
       tools:node="remove" />
-
-    <provider
-      android:name="org.dmfs.provider.tasks.TaskProvider"
-      android:authorities="${applicationId}.opentasks"
-      android:exported="true"
-      android:multiprocess="false"
-      android:readPermission="${applicationId}.permission.READ_TASKS"
-      android:writePermission="${applicationId}.permission.WRITE_TASKS"/>
 
     <!-- ========================================================= Plugins = -->
 
@@ -523,6 +498,8 @@
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
         <action android:name="android.intent.action.USER_PRESENT"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
       </intent-filter>
     </receiver>
 
@@ -552,14 +529,20 @@
     <service
       android:exported="false"
       android:name=".scheduling.NotificationSchedulerIntentService"
-      android:permission="android.permission.BIND_JOB_SERVICE"/>
-
-    <receiver android:name=".notifications.NotificationClearedReceiver"/>
+      android:permission="android.permission.BIND_JOB_SERVICE"
+      android:stopWithTask="false"/>
 
     <service
       android:exported="false"
-      android:name=".locale.receiver.TaskerIntentService"
-      android:permission="android.permission.BIND_JOB_SERVICE"/>
+      android:name=".notifications.NaggingForegroundService"
+      android:foregroundServiceType="specialUse"
+      android:stopWithTask="false">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Reliable task reminder nagging and alarm watchdog" />
+    </service>
+
+    <receiver android:name=".notifications.NotificationClearedReceiver"/>
 
     <receiver android:name=".location.AndroidGeofenceTransitionIntentService$Broadcast"/>
 

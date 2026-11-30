@@ -185,6 +185,8 @@ class SectionedDataSource(
     private fun setSections(newSections: List<AdapterSection>): TreeMap<Int, AdapterSection> {
         val sections = TreeMap<Int, AdapterSection>()
         newSections.forEachIndexed { index, section ->
+            val nextFirst = if (index + 1 < newSections.size) newSections[index + 1].firstPosition else tasks.size
+            section.count = (nextFirst - section.firstPosition).coerceAtLeast(0)
             section.sectionedPosition = section.firstPosition + index
             sections[section.sectionedPosition] = section
         }

@@ -331,7 +331,7 @@ fun NotificationsScreen(
             }
         }
 
-        if (showSwipeToSnooze) {
+        if (false && showSwipeToSnooze) {
             SectionHeader(
                 stringResource(Res.string.swipe_to_snooze_title),
                 modifier = Modifier.padding(horizontal = SettingsContentPadding),

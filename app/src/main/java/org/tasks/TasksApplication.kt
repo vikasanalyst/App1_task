@@ -71,11 +71,7 @@ class TasksApplication : Application(), Configuration.Provider {
     @Inject lateinit var workManager: Lazy<WorkManager>
     @Inject lateinit var locationService: Lazy<LocationService>
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var contentObserver: Lazy<OpenTaskContentObserver>
-    @Inject lateinit var syncAdapters: Lazy<SyncAdapters>
-    @Inject lateinit var firebase: Firebase
-    @Inject lateinit var pebbleService: PebbleService
-    @Inject lateinit var pushTokenManager: Lazy<PushTokenManager>
+    @Inject lateinit var firebase: Lazy<Firebase>
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -101,19 +97,10 @@ class TasksApplication : Application(), Configuration.Provider {
                 override fun onResume(owner: LifecycleOwner) {
                     Timber.d("Application.onResume")
                     localBroadcastManager.broadcastRefresh()
-                    if (currentTimeMillis() - preferences.lastSync > TimeUnit.MINUTES.toMillis(5)) {
-                        scope.launch {
-                            kotlinx.coroutines.delay(1500)
-                            syncAdapters.get().sync(SyncSource.APP_RESUME)
-                        }
-                    }
                 }
 
                 override fun onPause(owner: LifecycleOwner) {
                     Timber.d("Application.onPause")
-                    owner.lifecycle.coroutineScope.launch {
-                        workManager.get().startEnqueuedSync()
-                    }
                 }
             }
         )
@@ -139,15 +126,17 @@ class TasksApplication : Application(), Configuration.Provider {
 
         // invoke upgrade service
         if (lastVersion != currentVersion) {
-            upgrader.get().upgrade(lastVersion, currentVersion)
             scope.launch {
+                upgrader.get().upgrade(lastVersion, currentVersion)
                 preferences.setDefaults()
                 withContext(Dispatchers.Main) {
-                    firebase.registerPrefChangeListener()
+                    firebase.get().registerPrefChangeListener()
                 }
             }
         } else {
-            firebase.registerPrefChangeListener()
+            scope.launch(Dispatchers.Main) {
+                firebase.get().registerPrefChangeListener()
+            }
         }
     }
 
@@ -186,22 +175,23 @@ class TasksApplication : Application(), Configuration.Provider {
 
     private fun backgroundWork() = scope.launch {
         tasksPreferences.set(TasksPreferences.syncSource, SyncSource.NONE.name)
+        NotificationSchedulerIntentService.enqueueWork(context)
+        org.tasks.jobs.MissedNotificationWatchdogWorker.schedule(context)
+        if (preferences.getBoolean(org.tasks.notifications.NaggingForegroundService.PREF_STICKY_NOTIFICATION, false)) {
+            try {
+                org.tasks.notifications.NaggingForegroundService.setKeepAlive(context, true)
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to start sticky keep-alive notification")
+            }
+        }
+        kotlinx.coroutines.delay(1500)
         Iconics.registerFont(OutlinedGoogleMaterial)
         Iconics.registerFont(OutlinedGoogleMaterial2)
-        inventory.updateTasksAccount()
-        NotificationSchedulerIntentService.enqueueWork(context)
         workManager.get().apply {
             scheduleBackup()
-            scheduleConfigRefresh()
-            updatePurchases()
             scheduleRefresh()
-            scheduleBlogFeedCheck()
         }
-        OpenTaskContentObserver.registerObserver(context, contentObserver.get())
         locationService.get().registerAllGeofences()
-        CaldavSynchronizer.registerFactories()
-        pushTokenManager.get().registerTokenForAllAccounts()
-        pebbleService.register()
     }
 
     override val workManagerConfiguration: Configuration

@@ -1245,7 +1245,15 @@ class TaskListFragment : Fragment(), OnRefreshListener, Toolbar.OnMenuItemClickL
         if (tasks.contains(mainViewModel.state.value.task?.id)) {
             mainViewModel.setTask(null)
         }
-        makeSnackbar(R.string.delete_multiple_tasks_confirmation, result.size.toString())?.show()
+        binding.taskListCoordinator.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+        makeSnackbar(R.string.delete_multiple_tasks_confirmation, result.size.toString())
+            ?.setAction(R.string.DLG_undo) {
+                lifecycleScope.launch {
+                    listViewModel.restoreDeleted(result)
+                    loadTaskListContent()
+                }
+            }
+            ?.show()
     }
 
     private fun setSelected(tasks: List<Long>) {

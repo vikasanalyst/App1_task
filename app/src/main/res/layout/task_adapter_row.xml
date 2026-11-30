@@ -86,7 +86,8 @@
             android:layout_below="@id/description"
             android:layout_marginTop="@dimen/task_list_item_spacing"
             android:layout_marginStart="@dimen/keyline_content_inset"
-            android:layout_marginEnd="@dimen/keyline_first" />
+            android:layout_marginEnd="@dimen/keyline_first"
+            android:visibility="gone" />
 
     </RelativeLayout>
 

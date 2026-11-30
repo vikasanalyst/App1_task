@@ -161,49 +161,13 @@ class TaskViewHolder internal constructor(
         } else {
             debugDirty.visibility = View.GONE
         }
-        indent = task.indent
-        markdown.setMarkdown(nameView, task.title)
+        indent = 0
+        nameView.text = task.title
         setupTitleAndCheckbox()
         setupDueDate(sortMode == SORT_DUE)
-        setupChips(
-            filter = filter,
-            sortByStartDate = sortMode == SORT_START,
-            sortByList = sortMode == SORT_LIST
-        )
-        if (preferences.getBoolean(R.string.p_show_description, true)) {
-            markdown.setMarkdown(description, task.notes)
-            description.visibility = if (task.task.hasNotes()) View.VISIBLE else View.GONE
-        }
-        if (markdown.enabled || preferences.getBoolean(R.string.p_linkify_task_list, false)) {
-            if (!markdown.enabled) {
-                Linkify.safeLinkify(nameView)
-                Linkify.safeLinkify(description)
-            }
-            linkify.setMovementMethod(
-                nameView,
-                linkClickHandler = { url -> callback.onLinkClicked(this, url) },
-                rowClickHandler = { callback.onClick(this) }
-            )
-            linkify.setMovementMethod(
-                description,
-                linkClickHandler = { url -> callback.onLinkClicked(this, url) },
-                rowClickHandler = { callback.onClick(this) }
-            )
-            nameView.setOnLongClickListener { callback.onLongPress(this) }
-            description.setOnLongClickListener { callback.onLongPress(this) }
-        }
-        when {
-            chipGroup.visibility == View.VISIBLE -> {
-                setBottomPadding(0, description, nameView)
-            }
-            description.visibility == View.VISIBLE -> {
-                setBottomPadding(rowPaddingPx, description)
-                setBottomPadding(0, nameView)
-            }
-            else -> {
-                setBottomPadding(rowPaddingPx, nameView)
-            }
-        }
+        chipGroup.visibility = View.GONE
+        description.visibility = View.GONE
+        setBottomPadding(rowPaddingPx, nameView)
     }
 
     private fun setupTitleAndCheckbox() {
@@ -363,6 +327,7 @@ class TaskViewHolder internal constructor(
     }
 
     private fun onCompleteBoxClick() {
+        completeBox.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         val newState = completeBox.isChecked
         if (newState != task.isCompleted) {
             callback.onCompletedTask(task, newState)

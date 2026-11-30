@@ -27,7 +27,7 @@ class HeaderViewHolder(
             row.visibility = View.GONE
         } else {
             row.visibility = View.VISIBLE
-            this.title.text = header
+            this.title.text = if (section.count > 0) "$header (${section.count})" else header
             this.title.setTextColor(section.headerColor(context, groupMode))
             rotation = if (section.collapsed) -180f else 0f
             chevron.rotation = rotation

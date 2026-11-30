@@ -46,13 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil.ImageLoader
 import coil.compose.AsyncImage
-import coil.decode.GifDecoder
-import coil.decode.ImageDecoderDecoder
-import coil.decode.SvgDecoder
-import coil.decode.VideoFrameDecoder
 import coil.request.CachePolicy
 import coil.request.ImageRequest
-import com.todoroo.andlib.utility.AndroidUtilities
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import org.tasks.R
@@ -74,17 +69,7 @@ fun AttachmentRow(
 ) {
     val context = LocalContext.current
     val imageLoader = remember {
-        ImageLoader.Builder(context)
-            .components {
-                add(VideoFrameDecoder.Factory())
-                if (AndroidUtilities.atLeastP()) {
-                    add(ImageDecoderDecoder.Factory(true))
-                } else {
-                    add(GifDecoder.Factory(true))
-                }
-                add(SvgDecoder.Factory())
-            }
-            .build()
+        ImageLoader.Builder(context).build()
     }
     val thumbnailSize = with(LocalDensity.current) { SIZE.toPx().toInt() }
     TaskEditRow(

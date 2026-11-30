@@ -144,6 +144,10 @@ open class TaskListViewModel(
     suspend fun markDeleted(tasks: List<Long>): List<Task> =
         taskDeleter.markDeleted(tasks)
 
+    suspend fun restoreDeleted(tasks: List<Task>) {
+        tasks.forEach { taskSaver.save(it.copy(deletionDate = 0L), it) }
+    }
+
     fun clearCollapsed() {
         _state.update {
             it.copy(collapsed = setOf(SectionedDataSource.HEADER_COMPLETED))

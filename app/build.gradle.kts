@@ -57,6 +57,9 @@ android {
         testInstrumentationRunner = "org.tasks.TestRunner"
         manifestPlaceholders["appAuthRedirectScheme"] = "org.tasks"
         resourceConfigurations += listOf("en")
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     signingConfigs {
@@ -103,6 +106,7 @@ android {
             resValue("string", "google_key", tasks_google_key ?: "")
             resValue("string", "posthog_key", tasks_posthog_key ?: "")
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro")
             val releaseStore = signingConfigs.getByName("release").storeFile
             signingConfig = if (releaseStore != null && releaseStore.exists()) {
@@ -206,12 +210,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.appfunctions)
     implementation(libs.iconics)
-    implementation(libs.markwon)
-    implementation(libs.markwon.editor)
-    implementation(libs.markwon.linkify)
-    implementation(libs.markwon.strikethrough)
-    implementation(libs.markwon.tables)
-    implementation(libs.markwon.tasklist)
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation(libs.kotlin.reflect)
@@ -255,9 +253,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation(libs.coil.compose)
-    implementation(libs.coil.video)
-    implementation(libs.coil.svg)
-    implementation(libs.coil.gif)
 
     implementation(libs.ktor)
     implementation(libs.ktor.client.logging)
@@ -276,15 +271,7 @@ dependencies {
     googleplayImplementation(libs.play.billing.ktx)
     googleplayImplementation(libs.play.review)
     googleplayImplementation(libs.play.services.oss.licenses)
-    googleplayImplementation(libs.horologist.datalayer.phone)
-    googleplayImplementation(libs.horologist.datalayer.grpc)
-    googleplayImplementation(libs.horologist.datalayer.core)
-    googleplayImplementation(libs.play.services.wearable)
     googleplayImplementation(libs.play.services.code.scanner)
-    googleplayImplementation(libs.microsoft.authentication) {
-        exclude("com.microsoft.device.display", "display-mask")
-    }
-    googleplayImplementation(projects.wearDatalayer)
 
     androidTestImplementation(libs.dagger.hilt.testing)
     kspAndroidTest(libs.dagger.hilt.compiler)

@@ -704,15 +704,11 @@ class Preferences @JvmOverloads constructor(
     fun usePersistentReminders(): Boolean =
             AndroidUtilities.preUpsideDownCake() && getBoolean(R.string.p_rmd_persistent, true)
 
-    fun useSwipeToSnooze(): Boolean =
-            getBoolean(R.string.p_rmd_swipe_to_snooze_enabled, false)
+    fun useSwipeToSnooze(): Boolean = true
 
     fun swipeToSnoozeIntervalMS(): Long =
         TimeUnit.MINUTES.toMillis(
-            getIntegerFromString(
-                R.string.p_rmd_swipe_to_snooze_time_minutes,
-                DEFAULT_SNOOZE_MINUTES
-            ).toLong()
+            getInt("p_rmd_nagging_interval", 5).coerceAtLeast(1).toLong()
         )
 
     var lastSync: Long

@@ -81,6 +81,7 @@ class SnoozeActivity : AppCompatActivity() {
     }
 
     private fun snoozeForTime(time: Long) {
+        window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         firebase.logEvent(R.string.event_notification, R.string.param_type to "snooze_time")
         toast(R.string.snoozed_until, formatTime(time, is24HourFormat), duration = Toast.LENGTH_SHORT)
         lifecycleScope.launch(NonCancellable) {

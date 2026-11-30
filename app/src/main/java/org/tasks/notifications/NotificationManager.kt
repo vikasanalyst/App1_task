@@ -191,9 +191,11 @@ class NotificationManager @Inject constructor(
             Timber.w("Notifications disabled, holding ${newNotifications.size}")
             return emptyList()
         }
+        val deliveredAt = currentTimeMillis()
+        val stampedNotifications = newNotifications.map { it.copy(delivered = deliveredAt) }
         val existingNotifications = notificationDao.getAllOrdered()
-        notificationDao.insertAll(newNotifications)
-        val totalCount = existingNotifications.size + newNotifications.size
+        notificationDao.insertAll(stampedNotifications)
+        val totalCount = existingNotifications.size + stampedNotifications.size
         var summariseAfterCleanup = false
         val posted = when {
             totalCount == 0 -> {
@@ -257,6 +259,13 @@ class NotificationManager @Inject constructor(
                 fiveTimes = false,
                 newNotifications = emptyList(),
             )
+        }
+        if (posted.isNotEmpty() && (nonstop || fiveTimes || preferences.getBoolean(R.string.p_rmd_persistent, true))) {
+            try {
+                NaggingForegroundService.startNagging(context)
+            } catch (e: Exception) {
+                Timber.w(e, "Unable to start NaggingForegroundService")
+            }
         }
         refreshBroadcaster.broadcastRefresh()
         return posted
@@ -503,12 +512,12 @@ class NotificationManager @Inject constructor(
 
         // read properties
         val localized = localeContext
-        val markdown = markdownProvider.markdown(force = true)
-        val taskTitle = markdown.toMarkdown(task.title)?.toString()
-        val taskDescription = markdown.toMarkdown(task.notes)?.toString()
+        val taskTitle = task.title ?: ""
+        val taskDescription: String? = null
 
         val builder = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_DEFAULT)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentTitle(taskTitle)
                 .setColor(colorProvider.getPriorityColor(task.priority))
                 .setSmallIcon(R.drawable.ic_check_white_24dp)
@@ -516,15 +525,15 @@ class NotificationManager @Inject constructor(
                 .setOnlyAlertOnce(false)
                 .setShowWhen(true)
                 .setTicker(taskTitle)
-        val intent = NotificationActivity.newIntent(context, taskTitle.toString(), id, task.readOnly)
-        builder.setContentIntent(
-                PendingIntent.getActivity(
-                    context,
-                    id.toInt(),
-                    intent,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                )
+        val intent = NotificationActivity.newIntent(context, taskTitle, id, task.readOnly)
+        val contentPendingIntent = PendingIntent.getActivity(
+            context,
+            id.toInt(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        builder.setContentIntent(contentPendingIntent)
+        builder.setFullScreenIntent(contentPendingIntent, true)
         when {
             type == Alarm.TYPE_GEO_ENTER || type == Alarm.TYPE_GEO_EXIT -> {
                 val place = locationDao.getPlace(notification.location!!)

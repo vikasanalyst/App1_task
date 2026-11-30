@@ -95,7 +95,6 @@ kotlin {
             compileOnly(files("../libs/client-jvm-2.3.2.jar"))
         }
         commonMain.dependencies {
-            api(projects.cert4android)
             implementation(projects.data)
             api(compose.components.resources)
             implementation(compose.foundation)

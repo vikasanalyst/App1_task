@@ -69,7 +69,7 @@ class FilterProvider(
     }
 
     suspend fun drawerItems(): List<FilterListItem> =
-        getAllFilters(showCreate = true, hideUnused = true, showSignIn = true)
+        listOf(MyTasksFilter.create()) + builtInFilters()
 
     suspend fun allLists(): List<Filter> =
         caldavFilters(showCreate = false, forceExpand = true)

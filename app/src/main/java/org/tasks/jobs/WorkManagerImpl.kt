@@ -162,7 +162,16 @@ class WorkManagerImpl(
         } else {
             val pendingIntent = notificationPendingIntent
             if (!atLeastS() || alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, pendingIntent)
+                val showIntent = PendingIntent.getActivity(
+                    context,
+                    0,
+                    Intent(context, com.todoroo.astrid.activity.MainActivity::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                alarmManager.setAlarmClock(
+                    AlarmManager.AlarmClockInfo(time, showIntent),
+                    pendingIntent,
+                )
             }
         }
     }

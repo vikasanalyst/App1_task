@@ -35,6 +35,8 @@ data class Notification(
     val location: Long? = null,
     @ColumnInfo(name = "platform_id")
     val platformId: Long? = null,
+    @ColumnInfo(name = "delivered", defaultValue = "0")
+    val delivered: Long = 0L,
 ) {
     companion object {
         const val TABLE_NAME = "notification"

@@ -6,4 +6,5 @@ data class AdapterSection(
         var sectionedPosition: Int = 0,
         var collapsed: Boolean = false,
         var header: String? = null,
+        var count: Int = 0,
 )

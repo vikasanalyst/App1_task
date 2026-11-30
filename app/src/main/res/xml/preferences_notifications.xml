@@ -18,14 +18,6 @@
     android:key="@string/p_voiceRemindersEnabled" />
 
   <SwitchPreferenceCompat
-    android:defaultValue="false"
-    android:key="@string/p_rmd_swipe_to_snooze_enabled" />
-
-  <ListPreference
-    android:defaultValue="5"
-    android:key="@string/p_rmd_swipe_to_snooze_time_minutes" />
-
-  <SwitchPreferenceCompat
     android:defaultValue="true"
     android:key="@string/p_rmd_time_enabled" />
 
